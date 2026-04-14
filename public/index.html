@@ -1,0 +1,1979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>voyage.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&family=Google+Sans+Text:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ─── Reset & Base ─── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0C0C0C;
+    --ink2: #444;
+    --ink3: #888;
+    --ink4: #bbb;
+    --surf: #F5F3EE;
+    --card: #FFFFFF;
+    --border: #E5E1D8;
+    --navy: #1A3352;
+    --gold: #C8A45A;
+    --gold-dim: #9A6F20;
+    --gold-light: #F5EDD8;
+    --teal: #0F6E56;
+    --teal-light: #E1F5EE;
+    --sidebar-w: 190px;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--surf);
+    color: var(--ink);
+    font-family: 'Google Sans', 'Google Sans Text', -apple-system, sans-serif;
+    font-size: 14px;
+    overflow: hidden;
+  }
+
+  /* ─── Animations ─── */
+  @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.18);opacity:.85} }
+  @keyframes ripple { 0%{transform:scale(1);opacity:.6} 100%{transform:scale(2.2);opacity:0} }
+  @keyframes waveBar     { 0%,100%{height:6px}  50%{height:22px} }
+  @keyframes waveBarSlow { 0%,100%{height:4px}  50%{height:10px} }
+  @keyframes waveBarFast { 0%,100%{height:6px}  50%{height:28px} }
+  @keyframes waveBarPeak { 0%,100%{height:10px} 50%{height:34px} }
+  @keyframes shimmer { 0%{opacity:.4} 50%{opacity:.9} 100%{opacity:.4} }
+  @keyframes slideIn { from{opacity:0;transform:translateX(-8px)} to{opacity:1;transform:translateX(0)} }
+  @keyframes popIn { from{opacity:0;transform:scale(.94)} to{opacity:1;transform:scale(1)} }
+  @keyframes blink { 50% { opacity: 0; } }
+  @keyframes typingBounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-5px)} }
+  @keyframes statusFade { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes connSweep { from{clip-path:inset(0 100% 0 0)} to{clip-path:inset(0 0% 0 0)} }
+  @keyframes activeDot { 0%,100%{transform:scale(1)} 50%{transform:scale(1.5);box-shadow:0 0 6px var(--gold)} }
+
+  /* ─── Layout Shell ─── */
+  #app {
+    display: grid;
+    grid-template-rows: 48px 44px 1fr;
+    grid-template-columns: var(--sidebar-w) 1fr;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ─── Top Bar ─── */
+  #topbar {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    background: var(--navy);
+    border-bottom: 0.5px solid #252b35;
+    gap: 16px;
+    z-index: 10;
+  }
+
+  #logo {
+    font-size: 22px;
+    font-weight: 600;
+    color: #F5F3EE;
+    letter-spacing: -0.5px;
+    flex-shrink: 0;
+  }
+  #logo span { color: var(--gold); }
+
+  #trip-pill {
+    font-size: 11px;
+    color: #aaa;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 280px;
+    display: none;
+  }
+  #trip-pill.visible { display: block; }
+
+  #topbar-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  #budget-tag {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--gold);
+    background: rgba(200,164,90,.12);
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 0.5px solid rgba(200,164,90,.3);
+    display: none;
+    white-space: nowrap;
+  }
+  #budget-tag.visible { display: block; }
+
+  /* ─── Progress Bar ─── */
+  #progress-bar {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    background: #141820;
+    border-bottom: 0.5px solid #252b35;
+    gap: 0;
+  }
+
+  .progress-step {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #555;
+    padding: 0 14px;
+    height: 100%;
+    position: relative;
+    transition: color 400ms;
+  }
+
+  .step-connector {
+    flex: 1;
+    height: 0.5px;
+    background: #252b35;
+  }
+  .step-connector.done {
+    background: var(--teal);
+    opacity: .5;
+  }
+
+  .progress-step .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #333;
+    transition: background 400ms;
+    flex-shrink: 0;
+  }
+
+  .progress-step.done { color: var(--teal); }
+  .progress-step.done .dot { background: var(--teal); }
+
+  .progress-step.active { color: var(--gold); }
+  .progress-step.active .dot {
+    background: var(--gold);
+    animation: activeDot 1.2s ease-in-out infinite;
+  }
+  .step-connector { transition: background 600ms ease; }
+  .step-connector.filling {
+    background: var(--teal);
+    opacity: .5;
+    animation: connSweep 500ms ease forwards;
+  }
+
+  /* ─── Sidebar ─── */
+  #sidebar {
+    grid-row: 3;
+    grid-column: 1;
+    background: #F0EDE6;
+    border-right: 0.5px solid var(--border);
+    overflow-y: auto;
+    padding: 14px 0;
+  }
+
+  .sidebar-section {
+    margin-bottom: 16px;
+  }
+
+  .sidebar-label {
+    font-size: 10px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--ink3);
+    padding: 0 14px;
+    margin-bottom: 6px;
+  }
+
+  .sidebar-divider {
+    height: 0.5px;
+    background: var(--border);
+    margin: 10px 0;
+  }
+
+  .sidebar-trip-item {
+    padding: 8px 14px;
+    border-left: 2px solid transparent;
+    cursor: pointer;
+    transition: background 200ms;
+    margin-bottom: 2px;
+  }
+  .sidebar-trip-item:hover { background: #E8E4DC; }
+  .sidebar-trip-item.active {
+    border-left: 2px solid var(--navy);
+    background: #E8E4DC;
+  }
+
+  .sidebar-trip-dest {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sidebar-trip-meta {
+    font-size: 10px;
+    color: var(--ink3);
+    margin-top: 2px;
+  }
+
+  /* ─── Main Area ─── */
+  #main {
+    grid-row: 3;
+    grid-column: 2;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    background: var(--surf);
+  }
+
+  #main-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 20px 20px;
+    scroll-behavior: smooth;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ─── Hero / Voice Banner ─── */
+  #hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    min-height: 280px;
+    padding: 40px 20px 32px;
+    gap: 20px;
+    background: none;
+    border-radius: 0;
+    margin-bottom: 0;
+    animation: fadeUp .5s ease both;
+    transition: min-height 400ms ease, padding 400ms ease, gap 400ms ease;
+  }
+  #hero.hidden { display: none; }
+
+  /* ─── Floating Mic (shown when trip is loaded) ─── */
+  #floating-mic {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 200;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  #floating-mic.visible { display: flex; }
+  #float-mic-wrap {
+    position: relative;
+    width: 68px;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #float-mic-wrap .mic-ripple { width: 68px; height: 68px; }
+  #float-mic-wrap .mic-btn { width: 68px; height: 68px; box-shadow: 0 4px 20px rgba(0,0,0,.18); }
+  #float-mic-wrap .mic-btn svg { width: 28px; height: 28px; }
+
+  #mic-container {
+    position: relative;
+    width: 114px;
+    height: 114px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  .mic-ripple {
+    position: absolute;
+    width: 114px;
+    height: 114px;
+    border-radius: 50%;
+    border: 1.5px solid var(--gold);
+    animation: ripple 1.8s ease-out infinite;
+  }
+  .mic-ripple:nth-child(2) { animation-delay: .6s; }
+
+  .mic-btn {
+    width: 114px;
+    height: 114px;
+    border-radius: 50%;
+    background: var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+    cursor: pointer;
+    transition: transform 200ms, background 200ms;
+  }
+  .mic-btn:hover { transform: scale(1.06); }
+  .mic-btn.active { background: var(--gold); animation: micAlive 2s ease-in-out infinite; }
+  .mic-btn svg { width: 46px; height: 46px; fill: var(--navy); }
+  @keyframes micAlive {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(200,164,90,.55); transform: scale(1); }
+    50% { box-shadow: 0 0 0 20px rgba(200,164,90,0); transform: scale(1.05); }
+  }
+
+  #live-transcript {
+    font-size: 13px;
+    color: var(--ink2);
+    font-style: italic;
+    text-align: center;
+    transition: opacity 300ms;
+  }
+
+  #hero-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+  }
+
+  #wave-bars {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    height: 24px;
+  }
+
+  .wave-bar {
+    width: 3px;
+    background: var(--gold);
+    border-radius: 2px;
+    height: 6px;
+    opacity: .35;
+    animation: waveBarSlow 1.6s ease-in-out infinite;
+    transition: opacity 400ms, background 400ms;
+  }
+  .wave-bar:nth-child(1) { animation-delay: 0s; }
+  .wave-bar:nth-child(2) { animation-delay: 0.12s; }
+  .wave-bar:nth-child(3) { animation-delay: 0.24s; }
+  .wave-bar:nth-child(4) { animation-delay: 0.36s; }
+  .wave-bar:nth-child(5) { animation-delay: 0.48s; }
+  .wave-bar:nth-child(6) { animation-delay: 0.6s; }
+  .wave-bar:nth-child(7) { animation-delay: 0.72s; }
+  .wave-bar:nth-child(8) { animation-delay: 0.84s; }
+
+  /* Phase-specific wave intensities */
+  #wave-bars.phase-thinking .wave-bar {
+    animation-name: waveBar;
+    animation-duration: .65s;
+    opacity: .85;
+  }
+  #wave-bars.phase-searching .wave-bar {
+    animation-name: waveBarFast;
+    animation-duration: .42s;
+    opacity: 1;
+    background: #FFD580;
+  }
+  #wave-bars.phase-building .wave-bar {
+    animation-name: waveBarPeak;
+    animation-duration: .32s;
+    opacity: 1;
+    background: #FFD580;
+  }
+  #wave-bars.phase-done .wave-bar {
+    animation-name: waveBarSlow;
+    animation-duration: 2s;
+    opacity: .4;
+    background: var(--teal);
+  }
+
+  #status-text {
+    font-size: 11px;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    margin-left: 10px;
+    transition: opacity 200ms;
+  }
+  #status-text.changing { opacity: 0; }
+
+  /* ─── Context Chips ─── */
+  #context-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 18px;
+    animation: fadeUp .5s ease .1s both;
+    min-height: 10px;
+    padding: 0 4px;
+  }
+
+  .chip {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 5px 11px;
+    border-radius: 20px;
+    background: #fff;
+    border: 0.5px solid var(--border);
+    color: var(--ink2);
+    animation: popIn .3s ease both;
+    white-space: nowrap;
+  }
+  .chip.confirmed {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+  }
+  .chip.partial {
+    background: var(--gold-light);
+    color: #7A5A1A;
+    border-color: #D4B06A;
+  }
+
+  /* ─── Voy Message Card ─── */
+  #atlas-message {
+    background: var(--card);
+    border: 0.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    margin-left: 4px;
+    margin-right: 4px;
+    display: none;
+  }
+  #atlas-message.visible {
+    display: block;
+    animation: fadeUp .4s ease both;
+  }
+  /* Typing indicator — three bouncing dots */
+  .typing-dots {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+    padding: 2px 0;
+  }
+  .typing-dots span {
+    width: 7px;
+    height: 7px;
+    background: var(--gold);
+    border-radius: 50%;
+    animation: typingBounce .9s ease-in-out infinite;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: .18s; }
+  .typing-dots span:nth-child(3) { animation-delay: .36s; }
+
+  .atlas-tag {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--gold);
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .atlas-text {
+    font-size: 13px;
+    color: var(--ink2);
+    line-height: 1.55;
+  }
+
+  /* ─── Stats Row ─── */
+  #stats-row {
+    display: none;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  #stats-row.visible { display: grid; }
+
+  .stat-card {
+    background: var(--card);
+    border: 0.5px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    animation: fadeUp .4s ease .1s both;
+  }
+  .stat-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--ink3);
+    margin-bottom: 4px;
+  }
+  .stat-value {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-value.remaining { color: var(--gold-dim); }
+
+  /* ─── Day Navigation ─── */
+  #day-nav {
+    display: none;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 14px 0 14px;
+    margin-bottom: 0;
+    /* Sticky — stays at top of scroll area as user scrolls through activities */
+    position: sticky;
+    top: -18px;
+    background: var(--surf);
+    z-index: 5;
+    border-bottom: 1.5px solid var(--border);
+    margin-left: -20px;
+    margin-right: -20px;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  #day-nav.visible { display: flex; }
+  #day-nav::after {
+    content: '';
+    display: block;
+    flex-shrink: 0;
+    width: 20px;
+  }
+  #day-nav::-webkit-scrollbar { height: 0; }
+
+  .day-pill {
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 20px;
+    border-radius: 24px;
+    border: 2px solid var(--navy);
+    background: #fff;
+    color: var(--navy);
+    cursor: pointer;
+    transition: background .18s, color .18s, box-shadow .18s;
+    white-space: nowrap;
+    flex-shrink: 0;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    letter-spacing: .01em;
+  }
+  .day-pill:hover {
+    background: rgba(26,51,82,.08);
+  }
+  .day-pill.active {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+    box-shadow: 0 3px 10px rgba(26,51,82,.35);
+  }
+
+  /* ─── Day Content ─── */
+  #day-content {
+    display: none;
+    padding-top: 16px;
+  }
+  #day-content.visible { display: block; }
+
+  /* ─── Section Heads ─── */
+  .section-head {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .09em;
+    color: var(--ink3);
+    margin-bottom: 10px;
+    margin-top: 4px;
+  }
+
+  /* ─── Flight + Hotel 2-col grid ─── */
+  .cards-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .icard {
+    background: #fff;
+    border: 0.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 13px;
+    animation: popIn .4s ease both;
+  }
+  .icard-type {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--ink3);
+    margin-bottom: 3px;
+  }
+  .icard-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 1px;
+  }
+  .icard-sub {
+    font-size: 11px;
+    color: var(--ink3);
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+  .icard-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .icard-price {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--gold-dim);
+  }
+  .icard-link {
+    font-size: 10px;
+    color: var(--navy);
+    border: 0.5px solid var(--navy);
+    padding: 3px 8px;
+    border-radius: 20px;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .icard-link:hover { background: rgba(26,51,82,.06); }
+
+  .mem-badge {
+    font-size: 9px;
+    background: #EEF2F7;
+    color: var(--navy);
+    padding: 2px 6px;
+    border-radius: 20px;
+    font-weight: 500;
+    margin-left: 5px;
+  }
+
+  /* ─── Weather Strip ─── */
+  .weather-strip {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: rgba(200,164,90,.08);
+    border: 0.5px solid rgba(200,164,90,.25);
+    border-radius: 10px;
+    padding: 10px 13px;
+    margin-bottom: 10px;
+    animation: fadeUp .4s ease both;
+  }
+  .weather-icon { font-size: 22px; }
+  .weather-temp { font-size: 16px; font-weight: 500; color: var(--gold-dim); }
+  .weather-cond { font-size: 12px; color: var(--ink2); }
+  .weather-tip { font-size: 11px; color: var(--ink3); }
+
+  /* ─── Full iCard (day plan) ─── */
+  .full-icard {
+    background: #fff;
+    border: 0.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 13px;
+    margin-bottom: 10px;
+  }
+
+  .act-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 0;
+    border-bottom: 0.5px solid var(--border);
+    animation: slideIn .35s ease both;
+  }
+  .act-row:last-child { border-bottom: none; }
+
+  .act-left { flex: 1; min-width: 0; }
+  .act-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .act-time {
+    font-size: 11px;
+    color: var(--ink3);
+  }
+  .act-link {
+    font-size: 10px;
+    color: var(--navy);
+    border: 0.5px solid var(--navy);
+    padding: 2px 7px;
+    border-radius: 20px;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+    margin-left: 8px;
+  }
+  .act-link:hover { background: rgba(26,51,82,.06); }
+
+  /* ─── Copied Toast ─── */
+  .copied-toast {
+    position: fixed;
+    background: var(--teal);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 6px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 150ms;
+    z-index: 1000;
+  }
+  .copied-toast.show { opacity: 1; }
+
+  /* ─── Open-Link Banner ─── */
+  #open-link-banner {
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--navy);
+    color: #fff;
+    border-radius: 16px;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 8px 32px rgba(0,0,0,.25);
+    z-index: 2000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 250ms, transform 250ms;
+    max-width: calc(100vw - 40px);
+  }
+  #open-link-banner.show {
+    opacity: 1;
+    pointer-events: all;
+    transform: translateX(-50%) translateY(0);
+  }
+  #open-link-banner .olb-label {
+    font-size: 14px;
+    font-weight: 500;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #open-link-banner .olb-btn {
+    background: #fff;
+    color: var(--navy);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 18px;
+    border-radius: 10px;
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+  #open-link-banner .olb-close {
+    font-size: 18px;
+    opacity: .6;
+    cursor: pointer;
+    padding: 4px;
+    flex-shrink: 0;
+  }
+
+  /* ─── Scrollbar ─── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--ink3); }
+
+  /* ─── Reduced Motion ─── */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* ─── Utility ─── */
+  .hidden { display: none !important; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "@11labs/client": "https://cdn.jsdelivr.net/npm/@11labs/client@latest/+esm"
+  }
+}
+</script>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ─── Top Bar ─── -->
+  <div id="topbar">
+    <div id="logo">voyage<span>.</span></div>
+    <div id="trip-pill"></div>
+    <div id="topbar-right">
+      <div id="budget-tag"></div>
+    </div>
+  </div>
+
+  <!-- ─── Progress Bar ─── -->
+  <div id="progress-bar">
+    <div class="progress-step active" id="step-listening">
+      <span class="dot"></span>Listening
+    </div>
+    <div class="step-connector" id="conn-1"></div>
+    <div class="progress-step" id="step-searching">
+      <span class="dot"></span>Searching
+    </div>
+    <div class="step-connector" id="conn-2"></div>
+    <div class="progress-step" id="step-itinerary">
+      <span class="dot"></span>Itinerary
+    </div>
+    <div class="step-connector" id="conn-3"></div>
+    <div class="progress-step" id="step-refining">
+      <span class="dot"></span>Refining
+    </div>
+  </div>
+
+  <!-- ─── Sidebar ─── -->
+  <div id="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Current Trip</div>
+      <div id="sidebar-current">
+        <div style="font-size:11px;color:var(--ink3);padding:4px 14px">No active trip</div>
+      </div>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Past Trips</div>
+      <div id="sidebar-past-trips">
+        <div style="font-size:11px;color:var(--ink3);padding:4px 14px">No past trips</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Main ─── -->
+  <div id="main">
+    <div id="main-scroll">
+
+      <!-- Voice Hero Banner -->
+      <div id="hero">
+        <div id="mic-container">
+          <div class="mic-ripple"></div>
+          <div class="mic-ripple"></div>
+          <div class="mic-btn" id="mic-btn" onclick="App.toggleVoice()">
+            <!-- Mic SVG -->
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm-1-9c0-.55.45-1 1-1s1 .45 1 1v6c0 .55-.45 1-1 1s-1-.45-1-1V5zm6 6c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+            </svg>
+          </div>
+        </div>
+        <div id="hero-status">
+          <div id="wave-bars">
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+          </div>
+          <div id="status-text">Ready</div>
+        </div>
+        <div id="live-transcript">Tap the mic to start talking...</div>
+      </div>
+
+      <!-- Context Chips -->
+      <div id="context-chips"></div>
+
+      <!-- Voy Message — hidden until agent speaks -->
+      <div id="atlas-message">
+        <div class="atlas-tag">Voy</div>
+        <div class="atlas-text"></div>
+      </div>
+
+      <!-- Stats Row -->
+      <div id="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">Flights</div>
+          <div class="stat-value" id="stat-flights">&#8377;0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Hotels</div>
+          <div class="stat-value" id="stat-hotels">&#8377;0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Activities</div>
+          <div class="stat-value" id="stat-activities">&#8377;0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Remaining</div>
+          <div class="stat-value remaining" id="stat-remaining">&#8377;0</div>
+        </div>
+      </div>
+
+      <!-- Day Navigation -->
+      <div id="day-nav"></div>
+
+      <!-- Day Content -->
+      <div id="day-content"></div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Floating Mic — appears once trip is loaded -->
+<div id="floating-mic">
+  <div id="float-mic-wrap">
+    <div class="mic-ripple"></div>
+    <div class="mic-ripple"></div>
+    <div class="mic-btn" onclick="App.toggleVoice()">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm-1-9c0-.55.45-1 1-1s1 .45 1 1v6c0 .55-.45 1-1 1s-1-.45-1-1V5zm6 6c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- Copied Toast -->
+<div class="copied-toast" id="copied-toast">Copied!</div>
+
+<!-- Open-Link Banner (voice commands: open Skyscanner, Maps, etc.) -->
+<div id="open-link-banner">
+  <div class="olb-label" id="olb-label">Opening…</div>
+  <a class="olb-btn" id="olb-link" href="#" target="_blank" rel="noopener">Open ↗</a>
+  <span class="olb-close" onclick="App.hideOpenBanner()">✕</span>
+</div>
+
+<script>
+// =====================================================
+// VOYAGE FRONTEND — Main App Logic
+// =====================================================
+
+const App = {
+  userId: null,
+  currentTrip: null,
+  currentDay: 1,
+  conversationHistory: [],
+  context: {},
+
+  // ─── Init ────────────────────────────────────────────
+  async init() {
+    this.userId = this.getOrCreateUserId();
+    await this.loadPastTrips();
+  },
+
+  getOrCreateUserId() {
+    let id = localStorage.getItem('voyage_user_id');
+    if (!id) {
+      id = 'user_' + Math.random().toString(36).slice(2, 11);
+      localStorage.setItem('voyage_user_id', id);
+    }
+    return id;
+  },
+
+  // ─── Voy Message ─────────────────────────────────────
+  setAtlasMessage(text, state = '') {
+    const textEl = document.querySelector('#atlas-message .atlas-text');
+    const el = document.getElementById('atlas-message');
+    el.classList.add('visible');
+    if (state === 'typing') {
+      textEl.innerHTML = '<span class="typing-dots"><span></span><span></span><span></span></span>';
+    } else if (state === 'error') {
+      textEl.textContent = text;
+      textEl.style.color = '#DC2626';
+    } else {
+      textEl.innerHTML = this.esc(text).replace(/\n/g, '<br>');
+      textEl.style.color = '';
+      this.setWavePhase('idle');
+    }
+  },
+
+  // ─── Wave Phase Control ───────────────────────────────
+  setWavePhase(phase) {
+    const waveBars = document.getElementById('wave-bars');
+    waveBars.className = phase ? 'phase-' + phase : '';
+  },
+
+  // ─── Status Text (cross-fades) ────────────────────────
+  setStatusText(text) {
+    const el = document.getElementById('status-text');
+    el.classList.add('changing');
+    setTimeout(() => {
+      el.textContent = text;
+      el.classList.remove('changing');
+    }, 180);
+  },
+
+  // ─── Progress Steps ──────────────────────────────────
+  setProgress(step) {
+    this.currentProgress = step;
+    const phaseMap = {
+      listening: { wave: 'thinking', status: 'Thinking...',  desc: 'Understanding your request' },
+      searching: { wave: 'searching', status: 'Searching...', desc: 'Looking up destinations & prices' },
+      itinerary: { wave: 'building',  status: 'Building...',  desc: 'Crafting your personalised plan' },
+      refining:  { wave: 'building',  status: 'Refining...',  desc: 'Adding the finishing touches' }
+    };
+
+    const steps = ['listening', 'searching', 'itinerary', 'refining'];
+    const idx = steps.indexOf(step);
+
+    steps.forEach((s, i) => {
+      const el = document.getElementById('step-' + s);
+      el.className = 'progress-step';
+      if (i < idx) el.classList.add('done');
+      else if (i === idx) el.classList.add('active');
+    });
+
+    // Animate connector lines filling left-to-right
+    for (let c = 1; c <= 3; c++) {
+      const conn = document.getElementById('conn-' + c);
+      const wasDone = conn.classList.contains('done');
+      conn.className = 'step-connector';
+      if (c < idx) {
+        conn.classList.add('done');
+      } else if (c === idx && !wasDone) {
+        conn.classList.add('filling');
+        setTimeout(() => {
+          conn.className = 'step-connector done';
+        }, 520);
+      }
+    }
+
+    // Drive wave + status text
+    const phase = phaseMap[step];
+    if (phase) {
+      this.setWavePhase(phase.wave);
+      this.setStatusText(phase.status);
+      document.getElementById('live-transcript').textContent = phase.desc;
+    }
+  },
+
+  // ─── Context Chips ───────────────────────────────────
+  updateContextChips(updates) {
+    const chipDefs = {
+      destination: { label: d => d },
+      origin: { label: d => 'from ' + d },
+      days: { label: d => d + ' days' },
+      travellers: { label: d => d + ' traveller' + (d > 1 ? 's' : '') },
+      purpose: { label: d => d },
+      budget: { label: d => '\u20B9' + Number(d).toLocaleString('en-IN') },
+      dates: { label: d => d },
+      hotelStyle: { label: d => d },
+      dietary: { label: d => Array.isArray(d) ? d.join(', ') : d }
+    };
+
+    const container = document.getElementById('context-chips');
+
+    Object.entries(updates).forEach(([key, value]) => {
+      if (!value) return;
+      const def = chipDefs[key];
+      if (!def) return;
+
+      let chip = document.getElementById('chip-' + key);
+      if (!chip) {
+        chip = document.createElement('div');
+        chip.id = 'chip-' + key;
+        chip.className = 'chip confirmed';
+        container.appendChild(chip);
+      }
+      chip.textContent = def.label(value);
+      chip.className = 'chip confirmed';
+    });
+  },
+
+  // ─── Top Bar Update ──────────────────────────────────
+  updateTopBar() {
+    const trip = this.currentTrip;
+    if (!trip) return;
+
+    const pill = document.getElementById('trip-pill');
+    pill.textContent = trip.destination + (trip.dates ? ' \u00B7 ' + trip.dates : '');
+    pill.classList.add('visible');
+
+    const budget = trip.budget;
+    if (budget) {
+      const spent = (budget.flights || 0) + (budget.hotels || 0) + (budget.activities || 0);
+      const tag = document.getElementById('budget-tag');
+      tag.textContent = this.formatINR(spent) + ' / ' + this.formatINR(budget.total || 0);
+      tag.classList.add('visible');
+    }
+  },
+
+  // ─── Budget Counter Animation ────────────────────────
+  animateBudget(elId, target) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    const start = parseInt(el.dataset.value || '0');
+    const duration = 800;
+    const startTime = performance.now();
+
+    const tick = (now) => {
+      const progress = Math.min((now - startTime) / duration, 1);
+      const ease = 1 - Math.pow(1 - progress, 3);
+      const current = Math.round(start + (target - start) * ease);
+      el.textContent = this.formatINR(current);
+      el.dataset.value = current;
+      if (progress < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  },
+
+  // ─── Render Itinerary ────────────────────────────────
+  renderItinerary(data) {
+    this.currentTrip = data;
+    this.updateTopBar();
+    this.renderStats(data.budget);
+    this.renderDayNav(data.days);
+    this.renderDay(data.days[0], data.days);
+    this.updateSidebarCurrent(data);
+    this.loadPastTrips();
+    // Always reveal dashboard regardless of code path
+    this.showDashboard();
+  },
+
+  // ─── Stats Row ───────────────────────────────────────
+  renderStats(budget) {
+    if (!budget) return;
+    const row = document.getElementById('stats-row');
+    row.classList.add('visible');
+
+    const animate = (id, val) => {
+      const el = document.getElementById(id);
+      const prev = parseInt(el.dataset.value || '0');
+      this.countUp(el, prev, val);
+      el.dataset.value = val;
+    };
+
+    animate('stat-flights', budget.flights || 0);
+    animate('stat-hotels', budget.hotels || 0);
+    animate('stat-activities', budget.activities || 0);
+    animate('stat-remaining', budget.remaining || 0);
+  },
+
+  countUp(el, from, to) {
+    const dur = 600;
+    const start = performance.now();
+    const tick = (now) => {
+      const p = Math.min((now - start) / dur, 1);
+      const ease = 1 - Math.pow(1 - p, 2);
+      el.textContent = this.formatINR(Math.round(from + (to - from) * ease));
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  },
+
+  // ─── Day Navigation ──────────────────────────────────
+  renderDayNav(days) {
+    const nav = document.getElementById('day-nav');
+    nav.innerHTML = '';
+    nav.classList.add('visible');
+
+    days.forEach((day, i) => {
+      const pill = document.createElement('div');
+      pill.className = 'day-pill' + (i === 0 ? ' active' : '');
+      pill.textContent = 'Day ' + day.dayNumber + (day.city ? ' \u00B7 ' + day.city : '');
+      pill.dataset.day = i;
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('.day-pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        this.currentDay = i;
+        this.renderDay(this.currentTrip.days[i], this.currentTrip.days);
+        // Scroll day content into view after tap
+        const dayContent = document.getElementById('day-content');
+        if (dayContent) setTimeout(() => dayContent.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+      });
+      nav.appendChild(pill);
+    });
+  },
+
+  // ─── Switch to Day by Number ─────────────────────────
+  switchToDay(dayNumber) {
+    if (!this.currentTrip) return;
+    const idx = this.currentTrip.days.findIndex(d => d.dayNumber === dayNumber);
+    if (idx < 0) return;
+    let activePill = null;
+    document.querySelectorAll('.day-pill').forEach((p, i) => {
+      p.classList.toggle('active', i === idx);
+      if (i === idx) activePill = p;
+    });
+    this.currentDay = idx;
+    this.renderDay(this.currentTrip.days[idx], this.currentTrip.days);
+    // Scroll the active pill into view within the day-nav bar
+    if (activePill) activePill.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    // Scroll the main content area so the day content is visible right below the sticky nav
+    const dayContent = document.getElementById('day-content');
+    if (dayContent) {
+      setTimeout(() => dayContent.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+    }
+  },
+
+  // ─── Render Day ──────────────────────────────────────
+  renderDay(day, allDays) {
+    const container = document.getElementById('day-content');
+    container.innerHTML = '';
+    container.classList.add('visible');
+    let delay = 0;
+    const add = (el) => { el.style.animationDelay = delay + 'ms'; delay += 80; container.appendChild(el); };
+
+    // Section: Flight + Hotel (2-col grid)
+    const hasOutbound = day.dayNumber === 1 && day.flight;
+    const hasReturn = !!day.returnFlight;
+    const hasHotel = !!day.hotel;
+
+    if (hasOutbound || hasReturn || hasHotel) {
+      const sh = document.createElement('div');
+      sh.className = 'section-head';
+      sh.textContent = hasOutbound ? 'Flight + Hotel' : (hasReturn ? 'Return Flight + Hotel' : 'Hotel');
+      add(sh);
+
+      const grid = document.createElement('div');
+      grid.className = 'cards-2';
+
+      if (hasOutbound) grid.appendChild(this.buildFlightCard(day.flight, false));
+      if (hasReturn) grid.appendChild(this.buildFlightCard(day.returnFlight, true));
+      if (hasHotel) grid.appendChild(this.buildHotelCard(day.hotel, allDays));
+
+      add(grid);
+    }
+
+    // Weather strip
+    if (day.weather) add(this.buildWeatherStrip(day.weather));
+
+    // All activities in ONE full-icard
+    const allActivities = [...(day.activities || [])];
+    if (day.airportTransfer && day.dayNumber === 1) {
+      allActivities.unshift({
+        time: day.flight?.arr || '16:00',
+        name: 'Airport Transfer \u00B7 ' + (day.airportTransfer.provider || 'Transfer'),
+        type: 'transfer',
+        free: false,
+        pricePerPerson: day.airportTransfer.price,
+        address: day.airportTransfer.address
+      });
+    }
+
+    if (allActivities.length) {
+      const sh2 = document.createElement('div');
+      sh2.className = 'section-head';
+      sh2.textContent = 'Day ' + day.dayNumber + ' plan';
+      add(sh2);
+
+      const fullCard = document.createElement('div');
+      fullCard.className = 'full-icard';
+      allActivities.forEach((act, i) => {
+        const row = this.buildActivityRow(act);
+        row.style.animationDelay = (delay + i * 60) + 'ms';
+        fullCard.appendChild(row);
+      });
+      add(fullCard);
+    }
+  },
+
+  // ─── Deep-link URL builders ───────────────────────────
+  // Parse a trip date string like "April 15-20" or "15 Apr - 20 Apr" into {out: Date, ret: Date}.
+  // Returns null for vague/flexible strings.
+  parseTripDates(datesStr, days) {
+    if (!datesStr || /flex|tbd|open|anytime|not yet|unsure/i.test(datesStr)) return null;
+    const months = { jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11,
+                     january:0,february:1,march:2,april:3,june:5,july:6,august:7,september:8,october:9,november:10,december:11 };
+    const today = new Date();
+    let y = today.getFullYear();
+    // Helper: if constructed outbound date is in the past, push to next year
+    const futureDate = (d) => { if (d < today) d.setFullYear(d.getFullYear() + 1); return d; };
+
+    // "April 15-20" / "April 15 to 20" / "Apr 15–20"
+    let m = datesStr.match(/(\w+)\s+(\d{1,2})\s*[-–to]+\s*(\d{1,2})/i);
+    if (m) {
+      const mon = months[m[1].toLowerCase()];
+      if (mon !== undefined) {
+        const out = futureDate(new Date(y, mon, parseInt(m[2])));
+        const ret = new Date(out.getFullYear(), mon, parseInt(m[3]));
+        if (ret <= out) ret.setMonth(ret.getMonth() + 1);
+        return { out, ret };
+      }
+    }
+    // "15-20 April" / "15 to 20 April"
+    m = datesStr.match(/(\d{1,2})\s*[-–to]+\s*(\d{1,2})\s+(\w+)/i);
+    if (m) {
+      const mon = months[m[3].toLowerCase()];
+      if (mon !== undefined) {
+        const out = futureDate(new Date(y, mon, parseInt(m[1])));
+        const ret = new Date(out.getFullYear(), mon, parseInt(m[2]));
+        if (ret <= out) ret.setMonth(ret.getMonth() + 1);
+        return { out, ret };
+      }
+    }
+    // "April 15" — single outbound date, use days for return
+    m = datesStr.match(/(\w+)\s+(\d{1,2})(?:st|nd|rd|th)?(?!\s*[-–])/i);
+    if (m) {
+      const mon = months[m[1].toLowerCase()];
+      if (mon !== undefined) {
+        const out = futureDate(new Date(y, mon, parseInt(m[2])));
+        const ret = new Date(out);
+        ret.setDate(ret.getDate() + (parseInt(days) || 5));
+        return { out, ret };
+      }
+    }
+    // "15 April" — single outbound
+    m = datesStr.match(/(\d{1,2})(?:st|nd|rd|th)?\s+(\w+)/i);
+    if (m) {
+      const mon = months[m[2].toLowerCase()];
+      if (mon !== undefined) {
+        const out = futureDate(new Date(y, mon, parseInt(m[1])));
+        const ret = new Date(out);
+        ret.setDate(ret.getDate() + (parseInt(days) || 5));
+        return { out, ret };
+      }
+    }
+    return null;
+  },
+
+  // Format Date as YYMMDD for Skyscanner URLs
+  fmtSky(d) {
+    if (!d) return '';
+    const yy = String(d.getFullYear()).slice(2);
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return yy + mm + dd;
+  },
+
+  // Format Date as YYYY-MM-DD for Booking.com / Agoda
+  fmtISO(d) {
+    if (!d) return '';
+    return d.getFullYear() + '-' +
+           String(d.getMonth() + 1).padStart(2, '0') + '-' +
+           String(d.getDate()).padStart(2, '0');
+  },
+
+  // Build Skyscanner deep-link (return flight)
+  buildSkyscannerUrl(from, to, dates, days, travellers) {
+    const n = travellers || 1;
+    const parsed = this.parseTripDates(dates, days);
+    const base = 'https://www.skyscanner.net/transport/flights/' + (from || '') + '/' + (to || '') + '/';
+    if (parsed) {
+      return base + this.fmtSky(parsed.out) + '/' + this.fmtSky(parsed.ret) + '/?adults=' + n + '&cabinclass=economy';
+    }
+    return base + 'anytime/anytime/?adults=' + n + '&cabinclass=economy';
+  },
+
+  // Build Booking.com deep-link — searches by hotel name + city so the right property surfaces
+  buildBookingUrl(hotelName, destination, dates, days, travellers) {
+    const n = travellers || 1;
+    const searchQuery = hotelName ? hotelName + ' ' + (destination || '') : (destination || '');
+    const ss = encodeURIComponent(searchQuery.trim());
+    const parsed = this.parseTripDates(dates, days);
+    let url = 'https://www.booking.com/search.html?ss=' + ss + '&group_adults=' + n + '&no_rooms=1&nflt=ht_id%3D204';
+    if (parsed) url += '&checkin=' + this.fmtISO(parsed.out) + '&checkout=' + this.fmtISO(parsed.ret);
+    return url;
+  },
+
+  // Build Agoda deep-link — searches by hotel name + city
+  buildAgodaUrl(hotelName, destination, dates, days, travellers) {
+    const n = travellers || 1;
+    const q = encodeURIComponent((hotelName ? hotelName + ' ' + (destination || '') : (destination || '')).trim());
+    const parsed = this.parseTripDates(dates, days);
+    let url = 'https://www.agoda.com/search?q=' + q + '&numRooms=1&numAdults=' + n;
+    if (parsed) url += '&checkIn=' + this.fmtISO(parsed.out) + '&checkOut=' + this.fmtISO(parsed.ret);
+    return url;
+  },
+
+  // Build MakeMyTrip hotel deep-link
+  buildMakeMyTripHotelUrl(hotelName, destination, dates, days, travellers) {
+    const n = travellers || 1;
+    const parsed = this.parseTripDates(dates, days);
+    const city = encodeURIComponent(destination || '');
+    if (parsed) {
+      const ci = this.fmtISO(parsed.out).replace(/-/g, '');
+      const co = this.fmtISO(parsed.ret).replace(/-/g, '');
+      return 'https://www.makemytrip.com/hotels/' + city + '/hotels-listing/?chkin=' + ci + '&chkout=' + co + '&roomCount=1&adultsCount=' + n;
+    }
+    return 'https://www.makemytrip.com/hotels/' + city + '/hotels-listing/';
+  },
+
+  // Build prefilled deep-link for flights and hotels by base URL + params
+  buildBookingDeepLink(baseUrl, params) {
+    // params: { from, to, depDate, retDate, adults, city, checkin, checkout }
+    try {
+      const u = new URL(baseUrl);
+      const host = u.hostname;
+
+      // Skyscanner: /transport/flights/{from}/{to}/{date}/?adults={n}
+      if (host.includes('skyscanner')) {
+        const dep = params.depDate ? params.depDate.replace(/-/g,'').slice(2) : '';  // YYMMDD
+        const ret = params.retDate ? params.retDate.replace(/-/g,'').slice(2) : '';
+        const from = (params.from || '').toUpperCase().slice(0,3);
+        const to = (params.to || '').toUpperCase().slice(0,3);
+        if (from && to && dep) {
+          return `https://www.skyscanner.com/transport/flights/${from}/${to}/${dep}/${ret ? ret + '/' : ''}?adults=${params.adults || 1}`;
+        }
+      }
+      // Booking.com
+      if (host.includes('booking.com')) {
+        const q = new URLSearchParams({ ss: params.city || params.to || '', group_adults: params.adults || 1 });
+        if (params.checkin) q.set('checkin', params.checkin);
+        if (params.checkout) q.set('checkout', params.checkout);
+        return `https://www.booking.com/searchresults.html?${q.toString()}`;
+      }
+      // MakeMyTrip flights
+      if (host.includes('makemytrip')) {
+        if (params.from && params.to) {
+          return `https://www.makemytrip.com/flights/international/listing.html?itinerary=${params.from}-${params.to}-${params.depDate || ''}&tripType=O&paxType=A-${params.adults || 1}_C-0_I-0&intl=true`;
+        }
+      }
+    } catch {}
+    return baseUrl;
+  },
+
+  // ─── Build Cards ─────────────────────────────────────
+  buildFlightCard(flight, isReturn) {
+    isReturn = isReturn || false;
+    const card = document.createElement('div');
+    card.className = 'icard';
+    const typeLabel = isReturn ? 'RETURN FLIGHT' : 'OUTBOUND FLIGHT';
+
+    // Build pre-filled Skyscanner deep-link using real trip data
+    const trip = this.currentTrip;
+    const from = isReturn ? (flight.from || trip?.days?.at(-1)?.flight?.to || '') : (flight.from || '');
+    const to   = isReturn ? (flight.to   || trip?.days?.[0]?.flight?.from || '') : (flight.to || '');
+    const url  = this.esc(this.buildSkyscannerUrl(from, to, trip?.dates, trip?.days?.length, trip?.travellers));
+
+    card.innerHTML =
+      '<div class="icard-type">' + typeLabel + '</div>' +
+      '<div class="icard-name">' + this.esc(flight.airline) + ' ' + this.esc(flight.flightNo || '') + ' \u00B7 ' + this.esc(flight.from) + ' \u2192 ' + this.esc(flight.to) + '</div>' +
+      '<div class="icard-sub">Dep ' + this.esc(flight.dep || '') + ' \u00B7 Arr ' + this.esc(flight.arr || '') + '</div>' +
+      '<div class="icard-footer">' +
+        '<div class="icard-price">' + this.formatINR(flight.pricePerPerson) + '/pp</div>' +
+        '<a class="icard-link" href="#" onclick="window.open(\'' + url + '\',\'_blank\');return false;">Skyscanner \u2197</a>' +
+      '</div>';
+    return card;
+  },
+
+  buildHotelCard(hotel, allDays) {
+    const card = document.createElement('div');
+    card.className = 'icard';
+    const memBadge = hotel.fromMemory ? '<span class="mem-badge">past trip</span>' : '';
+    const trip = this.currentTrip;
+    const dest = trip?.destination || '';
+    const dates = trip?.dates;
+    const nights = allDays?.length || trip?.days?.length || 3;
+    const pax = trip?.travellers || 1;
+
+    // Choose booking site from AI hint; build a real pre-filled deep-link with hotel name + city
+    const site = hotel.bookingUrl?.includes('agoda') ? 'agoda' :
+                 hotel.bookingUrl?.includes('makemytrip') ? 'makemytrip' :
+                 hotel.bookingUrl?.includes('yatra') ? 'yatra' : 'booking';
+    let url, siteName;
+    if (site === 'agoda') {
+      url = this.esc(this.buildAgodaUrl(hotel.name, dest, dates, nights, pax));
+      siteName = 'Agoda';
+    } else if (site === 'makemytrip') {
+      url = this.esc(this.buildMakeMyTripHotelUrl(hotel.name, dest, dates, nights, pax));
+      siteName = 'MakeMyTrip';
+    } else {
+      url = this.esc(this.buildBookingUrl(hotel.name, dest, dates, nights, pax));
+      siteName = 'Booking.com';
+    }
+
+    card.innerHTML =
+      '<div class="icard-type">HOTEL' + memBadge + '</div>' +
+      '<div class="icard-name">' + this.esc(hotel.name) + '</div>' +
+      '<div class="icard-sub">' + this.esc(hotel.neighbourhood || '') + (hotel.style ? ' \u00B7 ' + this.esc(hotel.style) : '') + '</div>' +
+      '<div class="icard-footer">' +
+        '<div class="icard-price">' + this.formatINR(hotel.pricePerNight) + '/night</div>' +
+        '<a class="icard-link" href="#" onclick="window.open(\'' + url + '\',\'_blank\');return false;">' + siteName + ' \u2197</a>' +
+      '</div>';
+    return card;
+  },
+
+  buildWeatherStrip(weather) {
+    const icons = { 'Sunny': '\u2600\uFE0F', 'Cloudy': '\u2601\uFE0F', 'Rainy': '\uD83C\uDF27\uFE0F', 'Partly Cloudy': '\u26C5', 'Clear': '\uD83C\uDF19', 'Thunderstorm': '\u26C8\uFE0F', 'Snow': '\u2744\uFE0F', 'Windy': '\uD83D\uDCA8', 'Foggy': '\uD83C\uDF2B\uFE0F' };
+    const icon = icons[weather.condition] || '\uD83C\uDF24\uFE0F';
+    const strip = document.createElement('div');
+    strip.className = 'weather-strip';
+    strip.innerHTML =
+      '<div class="weather-icon">' + icon + '</div>' +
+      '<div>' +
+        '<div class="weather-temp">' + weather.tempMin + '\u00B0\u2013' + weather.tempMax + '\u00B0C</div>' +
+        '<div class="weather-cond">' + this.esc(weather.condition) + '</div>' +
+      '</div>' +
+      '<div class="weather-tip">' + this.esc(weather.tip || '') + '</div>';
+    return strip;
+  },
+
+  buildActivityRow(act) {
+    const row = document.createElement('div');
+    row.className = 'act-row';
+
+    // Details line: time + phone + price
+    const parts = [];
+    if (act.time) parts.push(this.esc(act.time));
+    if (act.phone) parts.push(this.esc(act.phone));
+    if (act.free) parts.push('Free entry');
+    else if (act.pricePerPerson) parts.push(this.formatINR(act.pricePerPerson) + '/pp');
+    const details = parts.join(' \u00B7 ');
+
+    // ONE action link
+    let actionHtml = '';
+    if (act.reservationUrl) {
+      const url = this.esc(act.reservationUrl);
+      actionHtml = '<a class="act-link" href="#" onclick="window.open(\'' + url + '\',\'_blank\');return false;">Reserve \u2197</a>';
+    } else if (act.phone) {
+      actionHtml = '<a class="act-link" href="tel:' + this.esc(act.phone) + '">Call \u2197</a>';
+    } else if (act.address) {
+      const mapUrl = 'https://maps.google.com/?q=' + encodeURIComponent(act.address);
+      actionHtml = '<a class="act-link" href="#" onclick="window.open(\'' + mapUrl + '\',\'_blank\');return false;">Map \u2197</a>';
+    }
+
+    row.innerHTML =
+      '<div class="act-left">' +
+        '<div class="act-name">' + this.esc(act.name) + '</div>' +
+        '<div class="act-time">' + details + '</div>' +
+      '</div>' +
+      actionHtml;
+    return row;
+  },
+
+  buildTransportCard(transport, typeLabel) {
+    const card = document.createElement('div');
+    card.className = 'icard';
+    card.innerHTML =
+      '<div class="icard-type">' + this.esc(typeLabel) + '</div>' +
+      '<div class="icard-name">' + this.esc(transport.provider || '') + '</div>' +
+      '<div class="icard-sub">' + (transport.address ? this.esc(transport.address) : '') + '</div>' +
+      '<div class="icard-footer">' +
+        '<div class="icard-price">' + (transport.pricePerDay ? this.formatINR(transport.pricePerDay) + '/day' : (transport.price ? this.formatINR(transport.price) : '')) + '</div>' +
+        (transport.bookingUrl ? '<a class="icard-link" href="#" onclick="window.open(\'' + this.esc(transport.bookingUrl) + '\',\'_blank\');return false;">Book \u2197</a>' : '') +
+      '</div>';
+    return card;
+  },
+
+  buildActionBtn(type, tooltip, href, mapUrl, clickFn) {
+    // Simplified action button — returns a pill link
+    let url = href || mapUrl || '#';
+    const id = 'btn_' + Math.random().toString(36).slice(2, 8);
+    if (clickFn) {
+      setTimeout(() => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('click', (e) => { e.preventDefault(); clickFn(); });
+      }, 0);
+    }
+    const attrs = url !== '#' ? 'onclick="window.open(\'' + this.esc(url) + '\',\'_blank\');return false;" href="#"' : 'href="#"';
+    return '<a id="' + id + '" class="act-link" ' + attrs + '>' + this.esc(tooltip) + ' \u2197</a>';
+  },
+
+  // ─── Clipboard ───────────────────────────────────────
+  copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(() => {
+      const toast = document.getElementById('copied-toast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1200);
+    });
+  },
+
+  // ─── Sidebar ─────────────────────────────────────────
+  updateSidebarCurrent(trip) {
+    const el = document.getElementById('sidebar-current');
+    el.innerHTML =
+      '<div class="sidebar-trip-item active">' +
+        '<div class="sidebar-trip-dest">' + this.esc(trip.destination) + '</div>' +
+        '<div class="sidebar-trip-meta">' + (trip.dates || '') + ' \u00B7 ' + (trip.travellers || 1) + ' pax</div>' +
+      '</div>';
+  },
+
+  allTrips: [],
+
+  async loadPastTrips() {
+    try {
+      const res = await fetch('/api/trips?userId=' + this.userId);
+      if (!res.ok) return;
+      const data = await res.json();
+      this.allTrips = data.trips || [];
+      this.renderPastTrips(this.allTrips);
+    } catch {}
+  },
+
+  renderPastTrips(trips) {
+    const el = document.getElementById('sidebar-past-trips');
+    if (!trips || trips.length === 0) {
+      el.innerHTML = '<div style="font-size:11px;color:var(--ink3);padding:4px 14px">No past trips</div>';
+      return;
+    }
+    el.innerHTML = trips.map(trip =>
+      '<div class="sidebar-trip-item" data-trip-id="' + this.esc(trip.id) + '" onclick="App.loadTrip(\'' + this.esc(trip.id) + '\')">' +
+        '<div class="sidebar-trip-dest">' + this.esc(trip.destination) + '</div>' +
+        '<div class="sidebar-trip-meta">' + (typeof trip.dates === 'string' ? trip.dates : (trip.dates?.from?.slice(0, 7) || '')) + '</div>' +
+      '</div>'
+    ).join('');
+  },
+
+  async loadTrip(tripId) {
+    try {
+      const res = await fetch('/api/trip/' + tripId + '?userId=' + this.userId);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.itinerary) {
+        const itin = data.itinerary;
+        this.renderItinerary(itin);
+        this.setProgress('itinerary');
+        const days = itin.days?.length || 0;
+        const pax = itin.travellers || 1;
+        const dest = itin.destination || 'your trip';
+        const budget = itin.budget?.total ? ' · ' + this.formatINR(itin.budget.total) + ' budget' : '';
+        this.setAtlasMessage(`Here's your ${days}-day ${dest} trip for ${pax} ${pax === 1 ? 'person' : 'people'}${budget}. Tap the mic to ask me anything — navigate days, open bookings, get directions, or make calls.`);
+        this.updateContextChips({
+          destination: itin.destination,
+          days,
+          travellers: itin.travellers,
+          purpose: itin.purpose
+        });
+      }
+    } catch {}
+  },
+
+  // ─── Format ──────────────────────────────────────────
+  formatINR(amount) {
+    if (!amount && amount !== 0) return '\u20B90';
+    return '\u20B9' + Number(amount).toLocaleString('en-IN');
+  },
+
+  esc(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  },
+
+  // ─── Show Dashboard (hide hero, reveal floating mic) ─
+  showDashboard() {
+    document.getElementById('hero').classList.add('hidden');
+    document.getElementById('floating-mic').classList.add('visible');
+    document.getElementById('main-scroll').scrollTop = 0;
+  },
+
+  // ─── Mic Active State (both hero + floating) ─────────
+  setMicActive(active) {
+    document.querySelectorAll('.mic-btn').forEach(b => {
+      b.classList.toggle('active', active);
+    });
+  },
+
+  // ─── ElevenLabs Voice ────────────────────────────────
+  voiceConversation: null,
+  _elevenLabsConversation: null,
+
+  async getElevenLabsSDK() {
+    if (this._elevenLabsConversation) return this._elevenLabsConversation;
+    const mod = await import('@11labs/client');
+    this._elevenLabsConversation = mod.Conversation;
+    return this._elevenLabsConversation;
+  },
+
+  async toggleVoice() {
+    if (this.voiceConversation) {
+      await this.stopVoiceSession();
+    } else {
+      await this.startVoiceSession();
+    }
+  },
+
+  async startVoiceSession() {
+    try {
+      document.getElementById('live-transcript').textContent = 'Connecting...';
+      this.setMicActive(true);
+
+      const Conversation = await this.getElevenLabsSDK();
+
+      // Request mic permission
+      await navigator.mediaDevices.getUserMedia({ audio: true });
+
+      // Client tool schemas — injected at session start so LLM knows to call them
+      const clientToolSchemas = [
+        { type: 'client', name: 'generate_trip', description: 'Generate a complete trip itinerary. Call as soon as you have destination, origin, days/dates, travellers, and budget. Do not ask for confirmation.', parameters: { type: 'object', properties: { destination: { type: 'string', description: 'The destination city or country' }, origin: { type: 'string', description: 'The city they are flying from' }, days: { type: 'integer', description: 'Number of trip days' }, travellers: { type: 'integer', description: 'Number of travellers' }, budget: { type: 'number', description: 'Total budget in Indian Rupees' }, dates: { type: 'string', description: 'Travel dates if provided, e.g. Dec 10-17' }, purpose: { type: 'string', description: 'Trip purpose: leisure, business, honeymoon, etc.' }, groupType: { type: 'string', description: 'Group type: solo, couple, family, friends' }, hotelStyle: { type: 'string', description: 'Preferred hotel style: boutique, luxury, budget' } }, required: ['destination', 'budget'] } },
+        { type: 'client', name: 'get_current_trip', description: 'Get the full current trip itinerary — use to answer questions about hotels, flights, restaurants, prices, phone numbers.', parameters: { type: 'object', properties: {} } },
+        { type: 'client', name: 'show_day', description: 'Navigate the on-screen itinerary to a specific day number.', parameters: { type: 'object', properties: { dayNumber: { type: 'integer', description: 'The day number to navigate to' } }, required: ['dayNumber'] } },
+        { type: 'client', name: 'open_url', description: 'Open a website or booking URL in the browser.', parameters: { type: 'object', properties: { url: { type: 'string', description: 'The URL to open' }, label: { type: 'string', description: 'Human-readable label for the URL' } }, required: ['url'] } },
+        { type: 'client', name: 'get_directions', description: 'Open Google Maps with directions to a place.', parameters: { type: 'object', properties: { destination: { type: 'string', description: 'The destination address or place name' }, mode: { type: 'string', description: 'Travel mode: driving, walking, transit' } }, required: ['destination'] } },
+        { type: 'client', name: 'make_call', description: 'Initiate a phone call to a hotel, restaurant, or number.', parameters: { type: 'object', properties: { phone: { type: 'string', description: 'The phone number to call' }, name: { type: 'string', description: 'Name of the place or person being called' } }, required: ['phone'] } },
+        { type: 'client', name: 'list_trips', description: "List all the user's past saved trips.", parameters: { type: 'object', properties: {} } },
+        { type: 'client', name: 'load_trip', description: 'Load and display a specific past trip by ID. Call list_trips first to get IDs.', parameters: { type: 'object', properties: { tripId: { type: 'string', description: 'The trip ID from list_trips' } }, required: ['tripId'] } }
+      ];
+
+      // Override first message if a trip is already loaded; always inject tool schemas
+      const overrides = {
+        agent: {
+          prompt: { tools: clientToolSchemas },
+          ...(this.currentTrip ? { firstMessage: `I can see your ${this.currentTrip.destination} trip is loaded. What would you like to do — navigate days, book something, get directions, or make a call?` } : {})
+        }
+      };
+
+      this.voiceConversation = await Conversation.startSession({
+        agentId: window.VOYAGE_CONFIG?.elevenLabsAgentId || '',
+        overrides,
+        dynamicVariables: { user_id: this.userId },
+        clientTools: {
+          generate_trip: async (params) => {
+            return await this.generateFromVoice(params);
+          },
+          get_current_trip: async () => {
+            if (!this.currentTrip) return 'No trip planned yet.';
+            return JSON.stringify(this.currentTrip);
+          },
+          list_trips: async () => {
+            if (!this.allTrips || this.allTrips.length === 0) return 'No past trips saved yet.';
+            return JSON.stringify(this.allTrips.map(t => ({ id: t.id, destination: t.destination, dates: t.dates, travellers: t.travellers })));
+          },
+          load_trip: async ({ tripId }) => {
+            const trip = this.allTrips?.find(t => t.id === tripId);
+            if (!trip) return 'Trip not found. Use list_trips to see available trips.';
+            await this.loadTrip(tripId);
+            return `Loaded the ${trip.destination} trip. It is now showing on screen.`;
+          },
+          show_day: async ({ dayNumber }) => {
+            const n = parseInt(dayNumber);
+            if (!this.currentTrip) return 'No trip loaded yet.';
+            const total = this.currentTrip.days?.length || 0;
+            if (n < 1 || n > total) return `This trip only has ${total} days.`;
+            this.switchToDay(n);
+            this.setProgress('refining');
+            return `Switched to day ${n}.`;
+          },
+          open_url: async ({ url, label }) => {
+            if (!url) return 'No URL provided.';
+            // window.open() is blocked by popup blockers when called from async AI tool callbacks.
+            // Show a tap-to-open banner so the user can open it with a real gesture.
+            this.showOpenBanner(url, label || url);
+            return `Tap the banner to open ${label || url}.`;
+          },
+          get_directions: async ({ destination, mode }) => {
+            const q = encodeURIComponent(destination);
+            const m = mode || 'driving';
+            const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${q}&travelmode=${m}`;
+            this.showOpenBanner(mapsUrl, 'Google Maps → ' + destination);
+            return `Tap the banner to open Google Maps directions to ${destination}.`;
+          },
+          make_call: async ({ phone, name }) => {
+            window.location.href = 'tel:' + phone.replace(/\s/g, '');
+            return `Calling ${name || phone}.`;
+          }
+        },
+        onConnect: () => {
+          document.getElementById('live-transcript').textContent = "Tap mic to stop — I'm listening";
+          this.setMicActive(true);
+          this.setWavePhase('listening');
+          this.setProgress('listening');
+          this.setStatusText('Listening...');
+          this.startTripPolling();
+        },
+        onDisconnect: () => {
+          this.voiceConversation = null;
+          this.setMicActive(false);
+          document.getElementById('live-transcript').textContent = 'Tap the mic to start talking...';
+          // Only reset to idle if we're not waiting for an itinerary
+          if (this.currentProgress === 'listening') {
+            this.setWavePhase('idle');
+            this.setStatusText('Ready');
+          }
+          // Do NOT stop polling — the webhook may still be generating the itinerary
+        },
+        onMessage: ({ message, source }) => {
+          if (source === 'ai') {
+            this.setAtlasMessage(message);
+            this.conversationHistory.push({ role: 'assistant', content: message });
+            // Transition to "searching" when Voy confirms it's generating
+            const lower = message.toLowerCase();
+            if ((lower.includes('on it') || lower.includes('one moment') || lower.includes('planning your') || lower.includes('pulling up')) && this.currentProgress === 'listening') {
+              this.setProgress('searching');
+              this.setWavePhase('searching');
+            }
+          } else if (source === 'user') {
+            document.getElementById('live-transcript').textContent = message.length > 55 ? message.slice(0, 55) + '…' : message;
+            this.conversationHistory.push({ role: 'user', content: message });
+          }
+        },
+        onModeChange: ({ mode }) => {
+          if (mode === 'speaking') {
+            this.setWavePhase('building');
+            this.setStatusText('Voy is speaking...');
+          } else {
+            this.setWavePhase('listening');
+            this.setStatusText('Listening...');
+          }
+        },
+        onError: (msg) => {
+          console.error('[ElevenLabs]', msg);
+          this.setAtlasMessage('Voice error — try again or use text.', 'error');
+          this.stopVoiceSession();
+        }
+      });
+    } catch (err) {
+      console.error('[Voice] Session start failed:', err);
+      this.setMicActive(false);
+      document.getElementById('live-transcript').textContent = 'Tap the mic to start talking...';
+      this.setAtlasMessage('Could not start voice: ' + err.message, 'error');
+      this.voiceConversation = null;
+    }
+  },
+
+  async stopVoiceSession() {
+    if (this.voiceConversation) {
+      try { await this.voiceConversation.endSession(); } catch {}
+      this.voiceConversation = null;
+    }
+    this.setMicActive(false);
+    document.getElementById('live-transcript').textContent = 'Tap the mic to start talking...';
+    this.setWavePhase('idle');
+    this.setStatusText('Ready');
+  },
+
+  async generateFromVoice(params) {
+    console.log('[generateFromVoice] called', JSON.stringify(params));
+
+    // Immediately transition to dashboard view so user sees activity
+    this.showDashboard();
+    this.setProgress('searching');
+    this.setWavePhase('searching');
+    this.setAtlasMessage('Planning your trip…', 'typing');
+
+    try {
+      const res = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: this.userId, ...params })
+      });
+
+      const payload = await res.json();
+      if (!res.ok) throw new Error(payload.error || 'Generation failed');
+
+      const { itinerary, allTrips } = payload;
+      this.setProgress('itinerary');
+      this.setWavePhase('building');
+
+      this.context = {
+        destination: itinerary.destination,
+        origin: params.origin,
+        days: itinerary.days?.length,
+        travellers: itinerary.travellers,
+        budget: itinerary.budget?.total,
+        dates: itinerary.dates,
+        purpose: itinerary.purpose,
+        groupType: params.groupType
+      };
+      this.updateContextChips(this.context);
+      this.renderItinerary(itinerary);
+      this.currentTrip = itinerary;
+
+      if (allTrips?.length) {
+        this.allTrips = allTrips;
+        this.renderPastTrips(allTrips);
+      }
+
+      this.setProgress('refining');
+      this.setWavePhase('done');
+      this.setStatusText('Ready');
+
+      return 'Itinerary generated successfully. It is now showing on screen.';
+    } catch (err) {
+      console.error('[generateFromVoice] error:', err.message);
+      // On failure restore the hero so user can try again
+      document.getElementById('hero').classList.remove('hidden');
+      document.getElementById('floating-mic').classList.remove('visible');
+      this.setAtlasMessage('Could not generate trip: ' + err.message, 'error');
+      document.getElementById('atlas-message').classList.add('visible');
+      this.setWavePhase('idle');
+      this.setStatusText('Ready');
+      return 'Sorry, there was an error: ' + err.message;
+    }
+  },
+
+  // ─── Poll for webhook-generated trip ─────────────────
+  startTripPolling() {
+    // Always stop any existing interval first — prevents multiple intervals
+    this.stopTripPolling();
+    // Snapshot ALL currently known trip IDs so we never re-render old trips
+    const existingIds = new Set((this.allTrips || []).map(t => t.id));
+    // Safety: also include the currently displayed trip
+    if (this.currentTrip?.tripId) existingIds.add(this.currentTrip.tripId);
+    console.log('[poll] starting, ignoring existing IDs:', [...existingIds]);
+    // Auto-stop after 5 minutes (webhook should have responded long before)
+    const deadline = Date.now() + 5 * 60 * 1000;
+    this._pollInterval = setInterval(async () => {
+      if (Date.now() > deadline) { this.stopTripPolling(); return; }
+      try {
+        const res = await fetch(`/api/trips?userId=${encodeURIComponent(this.userId)}`);
+        const { trips } = await res.json();
+        if (!trips || trips.length === 0) return;
+        // Most recent trip is first
+        const latest = trips[0];
+        // Only proceed if this is genuinely a new trip we haven't seen before
+        if (existingIds.has(latest.id)) return;
+        console.log('[poll] new trip detected:', latest.id);
+        this.stopTripPolling();
+        // Load the full trip
+        const tripRes = await fetch(`/api/trip/${latest.id}?userId=${encodeURIComponent(this.userId)}`);
+        const tripData = await tripRes.json();
+        const trip = tripData.itinerary || tripData.trip?.itinerary;
+        if (!trip || !trip.days) return;
+        this.setProgress('itinerary');
+        this.setWavePhase('building');
+        this.context = {
+          destination: trip.destination,
+          days: trip.days?.length,
+          travellers: trip.travellers,
+          budget: trip.budget?.total
+        };
+        this.renderItinerary(trip);
+        this.allTrips = trips;
+        this.renderSidebar();
+        setTimeout(() => { this.setProgress('refining'); this.setWavePhase('done'); }, 1500);
+      } catch {}
+    }, 2000);
+  },
+
+  stopTripPolling() {
+    if (this._pollInterval) { clearInterval(this._pollInterval); this._pollInterval = null; }
+  },
+
+  // ─── Open-Link Banner ────────────────────────────────
+  // Called by voice tools instead of window.open() which popup blockers kill
+  showOpenBanner(url, label) {
+    const banner = document.getElementById('open-link-banner');
+    const lbl = document.getElementById('olb-label');
+    const link = document.getElementById('olb-link');
+    lbl.textContent = label || url;
+    link.href = url;
+    banner.classList.add('show');
+    // Auto-dismiss after 12 seconds
+    clearTimeout(this._bannerTimeout);
+    this._bannerTimeout = setTimeout(() => this.hideOpenBanner(), 12000);
+  },
+
+  hideOpenBanner() {
+    document.getElementById('open-link-banner').classList.remove('show');
+    clearTimeout(this._bannerTimeout);
+  }
+};
+
+// ─── Boot ─────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => App.init());
+</script>
+</body>
+</html>

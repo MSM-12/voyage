@@ -1,0 +1,25 @@
+node_modules/
+.wrangler/
+.DS_Store
+*.log
+
+# Secrets & local config
+.env
+.env.*
+!.env.example
+.dev.vars
+wrangler.toml
+!wrangler.toml.example
+
+# Large local-only assets
+*.mov
+*.mp4
+Screenshot*.png
+
+# Editor
+.vscode/
+.idea/
+
+# Internal notes / marketing drafts
+CLAUDE_V.md
+Content/

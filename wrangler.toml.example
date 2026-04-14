@@ -1,0 +1,27 @@
+name = "voyage"
+main = "src/worker.js"
+compatibility_date = "2024-09-23"
+compatibility_flags = ["nodejs_compat"]
+
+[ai]
+binding = "AI"
+
+[[kv_namespaces]]
+binding = "VOYAGE_CACHE"
+id = "YOUR_KV_NAMESPACE_ID"
+preview_id = "YOUR_KV_NAMESPACE_ID"
+
+[[durable_objects.bindings]]
+name = "VOYAGE_USER"
+class_name = "VoyageUser"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["VoyageUser"]
+
+[[vectorize]]
+binding = "VECTORIZE"
+index_name = "voyage-trips"
+
+[assets]
+directory = "public"

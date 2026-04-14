@@ -1,0 +1,315 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@300;400;500&family=Google+Sans+Display:wght@400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --ink:#0C0C0C;--ink2:#444;--ink3:#888;--ink4:#bbb;
+  --surf:#F5F3EE;--card:#FFFFFF;--border:#E5E1D8;
+  --navy:#1A3352;--gold:#C8A45A;--gold-light:#F5EDD8;
+  --teal:#0F6E56;--teal-light:#E1F5EE;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.18);opacity:.85}}
+@keyframes ripple{0%{transform:scale(1);opacity:.6}100%{transform:scale(2.2);opacity:0}}
+@keyframes waveBar{0%,100%{height:6px}50%{height:22px}}
+@keyframes shimmer{0%{opacity:.4}50%{opacity:.9}100%{opacity:.4}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+@keyframes popIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+
+.app{font-family:'Google Sans',sans-serif;background:var(--surf);border-radius:16px;border:0.5px solid var(--border);overflow:hidden;color:var(--ink);}
+
+.topbar{background:var(--navy);padding:13px 20px;display:flex;align-items:center;justify-content:space-between;}
+.logo{font-family:'Google Sans Display',sans-serif;font-size:22px;color:#F5F3EE;letter-spacing:-.01em;}
+.logo-dot{color:var(--gold);}
+.trip-pill{font-size:11px;color:#aaa;letter-spacing:.07em;text-transform:uppercase;}
+.budget-tag{font-size:11px;font-weight:500;color:var(--gold);background:rgba(200,164,90,.12);padding:4px 10px;border-radius:20px;border:0.5px solid rgba(200,164,90,.3);}
+
+.progress-bar{background:#141820;padding:10px 20px;display:flex;align-items:center;gap:20px;border-bottom:0.5px solid #252b35;}
+.step{display:flex;align-items:center;gap:7px;}
+.step-dot{width:7px;height:7px;border-radius:50%;background:#333;}
+.step-dot.done{background:var(--teal);}
+.step-dot.active{background:var(--gold);animation:pulse 1.4s ease-in-out infinite;}
+.step-label{font-size:11px;color:#555;letter-spacing:.05em;text-transform:uppercase;}
+.step-label.done{color:var(--teal);}
+.step-label.active{color:var(--gold);}
+.step-line{flex:1;height:0.5px;background:#252b35;}
+.step-line.done{background:var(--teal);opacity:.5;}
+
+.layout{display:grid;grid-template-columns:190px 1fr;}
+
+.sidebar{background:#F0EDE6;border-right:0.5px solid var(--border);padding:14px 0;min-height:580px;}
+.s-label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);padding:0 14px;margin-bottom:6px;}
+.s-item{padding:8px 14px;border-left:2px solid transparent;cursor:pointer;}
+.s-item.active{border-left:2px solid var(--navy);background:#E8E4DC;}
+.s-name{font-size:12px;font-weight:500;color:var(--ink);}
+.s-sub{font-size:10px;color:var(--ink3);}
+.s-divider{height:0.5px;background:var(--border);margin:10px 0;}
+
+.main{padding:18px 20px;}
+
+.voice-hero{background:var(--navy);border-radius:14px;padding:20px;margin-bottom:18px;display:flex;align-items:center;gap:18px;animation:fadeUp .5s ease both;}
+.mic-wrap{position:relative;width:56px;height:56px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.mic-ripple{position:absolute;width:56px;height:56px;border-radius:50%;border:1.5px solid var(--gold);animation:ripple 1.8s ease-out infinite;}
+.mic-ripple:nth-child(2){animation-delay:.6s;}
+.mic-btn{width:56px;height:56px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;position:relative;z-index:1;}
+.mic-svg{width:22px;height:22px;}
+.voice-right{flex:1;}
+.voice-transcript{font-size:13px;color:#ddd;font-style:italic;line-height:1.5;margin-bottom:8px;}
+.voice-transcript span{color:#fff;font-style:normal;font-weight:500;}
+.wave-bars{display:flex;align-items:center;gap:3px;height:28px;}
+.wave-bar{width:3px;background:var(--gold);border-radius:2px;height:6px;opacity:.7;}
+.wave-bar:nth-child(1){animation:waveBar .8s ease-in-out infinite;}
+.wave-bar:nth-child(2){animation:waveBar .8s ease-in-out infinite .1s;}
+.wave-bar:nth-child(3){animation:waveBar .8s ease-in-out infinite .2s;}
+.wave-bar:nth-child(4){animation:waveBar .8s ease-in-out infinite .05s;}
+.wave-bar:nth-child(5){animation:waveBar .8s ease-in-out infinite .15s;}
+.wave-bar:nth-child(6){animation:waveBar .8s ease-in-out infinite .25s;}
+.wave-bar:nth-child(7){animation:waveBar .8s ease-in-out infinite .1s;}
+.wave-bar:nth-child(8){animation:waveBar .8s ease-in-out infinite .2s;}
+.voice-status-text{font-size:11px;color:var(--gold);text-transform:uppercase;letter-spacing:.07em;margin-left:10px;}
+
+.context-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px;animation:fadeUp .5s ease .1s both;}
+.chip{font-size:11px;font-weight:500;padding:5px 11px;border-radius:20px;background:var(--card);border:0.5px solid var(--border);color:var(--ink2);}
+.chip.filled{background:var(--navy);color:#fff;border-color:var(--navy);}
+.chip.partial{background:var(--gold-light);color:#7A5A1A;border-color:#D4B06A;}
+
+.atlas-message{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:16px;animation:fadeUp .4s ease both;}
+.atlas-tag{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--gold);font-weight:500;margin-bottom:4px;}
+.atlas-text{font-size:13px;color:var(--ink2);line-height:1.55;}
+
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px;animation:fadeUp .4s ease .1s both;}
+.stat{background:var(--card);border:0.5px solid var(--border);border-radius:10px;padding:10px 12px;}
+.stat-l{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink3);margin-bottom:4px;}
+.stat-v{font-size:16px;font-weight:500;color:var(--ink);}
+.stat-v.gold{color:#9A6F20;}
+
+.day-nav{display:flex;gap:6px;margin-bottom:14px;}
+.day-btn{font-size:11px;padding:5px 13px;border-radius:20px;border:0.5px solid var(--border);background:var(--card);color:var(--ink2);cursor:pointer;transition:all .2s;}
+.day-btn.active{background:var(--navy);color:#fff;border-color:var(--navy);}
+
+.section-head{font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink3);margin-bottom:10px;margin-top:4px;}
+
+.cards-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px;}
+.icard{background:var(--card);border:0.5px solid var(--border);border-radius:10px;padding:12px 13px;}
+.icard.new-card{animation:popIn .4s ease both;}
+.icard-type{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink3);margin-bottom:3px;}
+.icard-name{font-size:13px;font-weight:500;color:var(--ink);margin-bottom:1px;}
+.icard-sub{font-size:11px;color:var(--ink3);margin-bottom:8px;line-height:1.4;}
+.icard-footer{display:flex;align-items:center;justify-content:space-between;}
+.icard-price{font-size:12px;font-weight:500;color:#9A6F20;}
+.icard-link{font-size:10px;color:var(--navy);border:0.5px solid var(--navy);padding:3px 8px;border-radius:20px;text-decoration:none;}
+.mem-badge{font-size:9px;background:#EEF2F7;color:#1A3352;padding:2px 6px;border-radius:20px;font-weight:500;margin-left:5px;vertical-align:middle;}
+
+.full-icard{background:var(--card);border:0.5px solid var(--border);border-radius:10px;padding:12px 13px;margin-bottom:10px;}
+.act-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:0.5px solid var(--border);}
+.act-row:last-child{border-bottom:none;}
+.act-row.new-row{animation:slideIn .35s ease both;}
+.act-left{}
+.act-name{font-size:12px;font-weight:500;color:var(--ink);}
+.act-time{font-size:11px;color:var(--ink3);}
+.act-link{font-size:10px;color:var(--navy);border:0.5px solid var(--navy);padding:2px 7px;border-radius:20px;text-decoration:none;}
+
+.followup-section{margin-top:16px;animation:fadeUp .5s ease both;}
+.followup-label{font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink3);margin-bottom:8px;}
+.followup-bubble{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:11px 14px;margin-bottom:8px;}
+.fq-user{font-size:12px;color:var(--ink2);font-style:italic;margin-bottom:6px;}
+.fq-atlas{font-size:12px;color:var(--ink);line-height:1.5;}
+.fq-tag{font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px;}
+
+.shimmer-line{height:11px;background:var(--border);border-radius:4px;animation:shimmer 1.2s ease-in-out infinite;margin-bottom:6px;}
+</style>
+
+<div class="app">
+
+  <div class="topbar">
+    <div class="logo">atlas<span class="logo-dot">.</span></div>
+    <div class="trip-pill">Japan · Oct 14–19</div>
+    <div class="budget-tag">$1,840 / $2,000</div>
+  </div>
+
+  <div class="progress-bar">
+    <div class="step">
+      <div class="step-dot done"></div>
+      <div class="step-label done">Listening</div>
+    </div>
+    <div class="step-line done"></div>
+    <div class="step">
+      <div class="step-dot done"></div>
+      <div class="step-label done">Searching</div>
+    </div>
+    <div class="step-line done"></div>
+    <div class="step">
+      <div class="step-dot active"></div>
+      <div class="step-label active">Itinerary</div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step">
+      <div class="step-dot"></div>
+      <div class="step-label">Refining</div>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <div class="sidebar">
+      <div class="s-label">Current trip</div>
+      <div class="s-item active">
+        <div class="s-name">Japan</div>
+        <div class="s-sub">Oct 14–19 · 2 people</div>
+      </div>
+      <div class="s-divider"></div>
+      <div class="s-label">Past trips</div>
+      <div class="s-item">
+        <div class="s-name">Bali</div>
+        <div class="s-sub">Mar 2025 · 7 days</div>
+      </div>
+      <div class="s-item">
+        <div class="s-name">Paris</div>
+        <div class="s-sub">Nov 2024 · 4 days</div>
+      </div>
+      <div class="s-item">
+        <div class="s-name">Tokyo</div>
+        <div class="s-sub">Aug 2023 · 6 days</div>
+      </div>
+    </div>
+
+    <div class="main">
+
+      <div class="voice-hero">
+        <div class="mic-wrap">
+          <div class="mic-ripple"></div>
+          <div class="mic-ripple"></div>
+          <div class="mic-btn">
+            <svg class="mic-svg" viewBox="0 0 24 24" fill="none">
+              <rect x="9" y="2" width="6" height="11" rx="3" fill="#1A3352"/>
+              <path d="M5 11a7 7 0 0014 0" stroke="#1A3352" stroke-width="2" stroke-linecap="round"/>
+              <line x1="12" y1="18" x2="12" y2="22" stroke="#1A3352" stroke-width="2" stroke-linecap="round"/>
+              <line x1="9" y1="22" x2="15" y2="22" stroke="#1A3352" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+        <div class="voice-right">
+          <div class="voice-transcript">"Move <span>Kyoto to days 4 and 5</span> and add a tea ceremony experience on day 4"</div>
+          <div style="display:flex;align-items:center;">
+            <div class="wave-bars">
+              <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+              <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+              <div class="wave-bar"></div><div class="wave-bar"></div>
+            </div>
+            <div class="voice-status-text">Listening</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="context-chips">
+        <div class="chip filled">Japan</div>
+        <div class="chip filled">5 days</div>
+        <div class="chip filled">2 people</div>
+        <div class="chip filled">Honeymoon</div>
+        <div class="chip filled">Boutique hotels</div>
+        <div class="chip filled">Budget $2,000</div>
+        <div class="chip filled">Oct 14–19</div>
+        <div class="chip partial">Kyoto moving to D4–5</div>
+      </div>
+
+      <div class="atlas-message">
+        <div class="atlas-tag">Atlas</div>
+        <div class="atlas-text">On it! Updating your plan — moving Kyoto to days 4 and 5, and adding a traditional tea ceremony experience. Here's your updated itinerary.</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat"><div class="stat-l">Flights</div><div class="stat-v">$620</div></div>
+        <div class="stat"><div class="stat-l">Hotels</div><div class="stat-v">$890</div></div>
+        <div class="stat"><div class="stat-l">Activities</div><div class="stat-v">$280</div></div>
+        <div class="stat"><div class="stat-l">Remaining</div><div class="stat-v gold">$210</div></div>
+      </div>
+
+      <div class="day-nav">
+        <div class="day-btn active">Day 1</div>
+        <div class="day-btn">Day 2</div>
+        <div class="day-btn">Day 3</div>
+        <div class="day-btn">Day 4</div>
+        <div class="day-btn">Day 5</div>
+      </div>
+
+      <div class="section-head">Flight + hotel</div>
+      <div class="cards-2">
+        <div class="icard new-card" style="animation-delay:.05s">
+          <div class="icard-type">Flight</div>
+          <div class="icard-name">SQ 637 · SIN → NRT</div>
+          <div class="icard-sub">Dep 08:45 · Arr 16:30<br>Window seats · Free meal</div>
+          <div class="icard-footer">
+            <div class="icard-price">$310 pp</div>
+            <a class="icard-link" href="#">Skyscanner ↗</a>
+          </div>
+        </div>
+        <div class="icard new-card" style="animation-delay:.15s">
+          <div class="icard-type">Hotel · nights 1–3 <span class="mem-badge">past trip</span></div>
+          <div class="icard-name">Trunk Hotel Shibuya</div>
+          <div class="icard-sub">Shibuya · Boutique · Breakfast incl.<br>Free cancellation</div>
+          <div class="icard-footer">
+            <div class="icard-price">$380 / night</div>
+            <a class="icard-link" href="#">Booking.com ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-head">Day 1 plan</div>
+      <div class="full-icard">
+        <div class="act-row new-row" style="animation-delay:.2s">
+          <div class="act-left">
+            <div class="act-name">Arrive Narita · check in</div>
+            <div class="act-time">16:30 – 18:30 · Airport transfer included</div>
+          </div>
+          <a class="act-link" href="#">Directions ↗</a>
+        </div>
+        <div class="act-row new-row" style="animation-delay:.3s">
+          <div class="act-left">
+            <div class="act-name">Shibuya Crossing at dusk</div>
+            <div class="act-time">19:00 – 20:00 · Free entry</div>
+          </div>
+          <a class="act-link" href="#">Map ↗</a>
+        </div>
+        <div class="act-row new-row" style="animation-delay:.4s">
+          <div class="act-left">
+            <div class="act-name">Dinner · Ichiran Ramen Shibuya</div>
+            <div class="act-time">20:30 · +81-3-3464-6655 · ¥1,200 pp</div>
+          </div>
+          <a class="act-link" href="#">Reserve ↗</a>
+        </div>
+        <div class="act-row new-row" style="animation-delay:.5s">
+          <div class="act-left">
+            <div class="act-name">Drinks · Bar Trench, Ebisu</div>
+            <div class="act-time">22:00 · +81-3-3780-5291 · Intimate, dim-lit</div>
+          </div>
+          <a class="act-link" href="#">Map ↗</a>
+        </div>
+      </div>
+
+      <div class="followup-section">
+        <div class="followup-label">Follow-up conversation</div>
+        <div class="followup-bubble">
+          <div class="fq-user">"Compare Skyscanner and Booking.com for the hotel and tell me which is better"</div>
+          <div class="fq-tag">Atlas</div>
+          <div class="fq-atlas">Skyscanner shows Trunk Hotel at $372/night with free cancellation. Booking.com has it at $380 but includes breakfast (worth ~$28/day). For 3 nights, Booking.com saves you roughly $44 once meals are factored in. I'd go Booking.com.</div>
+        </div>
+        <div class="followup-bubble" style="animation-delay:.1s">
+          <div class="fq-user">"What's the weather like in Kyoto in October?"</div>
+          <div class="fq-tag">Atlas</div>
+          <div class="fq-atlas">Mid-October in Kyoto is 16–22°C — crisp, dry, and peak autumn colour season. Light layers are enough during the day. I've added a packing note for a jacket. The timing is actually perfect for Fushimi Inari and the bamboo grove.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const days = document.querySelectorAll('.day-btn');
+days.forEach((btn,i) => {
+  btn.addEventListener('click', () => {
+    days.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+</script>
